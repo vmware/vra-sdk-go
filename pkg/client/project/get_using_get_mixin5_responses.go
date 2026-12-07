@@ -51,7 +51,7 @@ GetUsingGETMixin5OK describes a response with status code 200, with default head
 'OK' with the ProjectResourceMetadata
 */
 type GetUsingGETMixin5OK struct {
-	Payload models.ProjectResourceMetadata
+	Payload *models.ProjectResourceMetadata
 }
 
 // IsSuccess returns true when this get using g e t mixin5 o k response has a 2xx status code
@@ -87,18 +87,18 @@ func (o *GetUsingGETMixin5OK) String() string {
 	return fmt.Sprintf("[GET /project-service/api/projects/{id}/resource-metadata][%d] getUsingGETMixin5OK  %+v", 200, o.Payload)
 }
 
-func (o *GetUsingGETMixin5OK) GetPayload() models.ProjectResourceMetadata {
+func (o *GetUsingGETMixin5OK) GetPayload() *models.ProjectResourceMetadata {
 	return o.Payload
 }
 
 func (o *GetUsingGETMixin5OK) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
-	// response payload as interface type
-	payload, err := models.UnmarshalProjectResourceMetadata(response.Body(), consumer)
-	if err != nil {
+	o.Payload = new(models.ProjectResourceMetadata)
+
+	// response payload
+	if err := consumer.Consume(response.Body(), o.Payload); err != nil && err != io.EOF {
 		return err
 	}
-	o.Payload = payload
 
 	return nil
 }

@@ -79,7 +79,7 @@ type ModifyProjectCostsUsingPATCHParams struct {
 
 	   projectCost
 	*/
-	ProjectCost models.ProjectCost
+	ProjectCost *models.ProjectCost
 
 	timeout    time.Duration
 	Context    context.Context
@@ -157,13 +157,13 @@ func (o *ModifyProjectCostsUsingPATCHParams) SetID(id string) {
 }
 
 // WithProjectCost adds the projectCost to the modify project costs using p a t c h params
-func (o *ModifyProjectCostsUsingPATCHParams) WithProjectCost(projectCost models.ProjectCost) *ModifyProjectCostsUsingPATCHParams {
+func (o *ModifyProjectCostsUsingPATCHParams) WithProjectCost(projectCost *models.ProjectCost) *ModifyProjectCostsUsingPATCHParams {
 	o.SetProjectCost(projectCost)
 	return o
 }
 
 // SetProjectCost adds the projectCost to the modify project costs using p a t c h params
-func (o *ModifyProjectCostsUsingPATCHParams) SetProjectCost(projectCost models.ProjectCost) {
+func (o *ModifyProjectCostsUsingPATCHParams) SetProjectCost(projectCost *models.ProjectCost) {
 	o.ProjectCost = projectCost
 }
 
@@ -196,8 +196,10 @@ func (o *ModifyProjectCostsUsingPATCHParams) WriteToRequest(r runtime.ClientRequ
 	if err := r.SetPathParam("id", o.ID); err != nil {
 		return err
 	}
-	if err := r.SetBodyParam(o.ProjectCost); err != nil {
-		return err
+	if o.ProjectCost != nil {
+		if err := r.SetBodyParam(o.ProjectCost); err != nil {
+			return err
+		}
 	}
 
 	if len(res) > 0 {

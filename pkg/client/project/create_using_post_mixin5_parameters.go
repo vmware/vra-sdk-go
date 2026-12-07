@@ -74,7 +74,7 @@ type CreateUsingPOSTMixin5Params struct {
 
 	   The project to create.
 	*/
-	Request models.ProjectSpecification
+	Request *models.ProjectSpecification
 
 	/* ValidatePrincipals.
 
@@ -147,13 +147,13 @@ func (o *CreateUsingPOSTMixin5Params) SetAPIVersion(aPIVersion *string) {
 }
 
 // WithRequest adds the request to the create using p o s t mixin5 params
-func (o *CreateUsingPOSTMixin5Params) WithRequest(request models.ProjectSpecification) *CreateUsingPOSTMixin5Params {
+func (o *CreateUsingPOSTMixin5Params) WithRequest(request *models.ProjectSpecification) *CreateUsingPOSTMixin5Params {
 	o.SetRequest(request)
 	return o
 }
 
 // SetRequest adds the request to the create using p o s t mixin5 params
-func (o *CreateUsingPOSTMixin5Params) SetRequest(request models.ProjectSpecification) {
+func (o *CreateUsingPOSTMixin5Params) SetRequest(request *models.ProjectSpecification) {
 	o.Request = request
 }
 
@@ -192,8 +192,10 @@ func (o *CreateUsingPOSTMixin5Params) WriteToRequest(r runtime.ClientRequest, re
 			}
 		}
 	}
-	if err := r.SetBodyParam(o.Request); err != nil {
-		return err
+	if o.Request != nil {
+		if err := r.SetBodyParam(o.Request); err != nil {
+			return err
+		}
 	}
 
 	if o.ValidatePrincipals != nil {
