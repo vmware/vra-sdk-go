@@ -57,7 +57,7 @@ SyncProjectsPrincipalsUsingPOSTOK describes a response with status code 200, wit
 'Success'
 */
 type SyncProjectsPrincipalsUsingPOSTOK struct {
-	Payload *models.PrincipalRole
+	Payload models.PrincipalRole
 }
 
 // IsSuccess returns true when this sync projects principals using p o s t o k response has a 2xx status code
@@ -93,18 +93,18 @@ func (o *SyncProjectsPrincipalsUsingPOSTOK) String() string {
 	return fmt.Sprintf("[POST /project-service/api/projects/{id}/sync-principals][%d] syncProjectsPrincipalsUsingPOSTOK  %+v", 200, o.Payload)
 }
 
-func (o *SyncProjectsPrincipalsUsingPOSTOK) GetPayload() *models.PrincipalRole {
+func (o *SyncProjectsPrincipalsUsingPOSTOK) GetPayload() models.PrincipalRole {
 	return o.Payload
 }
 
 func (o *SyncProjectsPrincipalsUsingPOSTOK) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
-	o.Payload = new(models.PrincipalRole)
-
-	// response payload
-	if err := consumer.Consume(response.Body(), o.Payload); err != nil && err != io.EOF {
+	// response payload as interface type
+	payload, err := models.UnmarshalPrincipalRole(response.Body(), consumer)
+	if err != nil {
 		return err
 	}
+	o.Payload = payload
 
 	return nil
 }

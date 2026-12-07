@@ -6,11 +6,14 @@ package models
 // Editing this file might prove futile when you re-run the swagger generate command
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"io"
 
 	"github.com/go-openapi/errors"
+	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
-	"github.com/go-openapi/swag"
 	"github.com/go-openapi/validate"
 )
 
@@ -18,8 +21,10 @@ import (
 //
 // A representation of a user or group.
 //
-// swagger:model PrincipalRole
-type PrincipalRole struct {
+// swagger:discriminator PrincipalRole A representation of a user or group.
+type PrincipalRole interface {
+	runtime.Validatable
+	runtime.ContextValidatable
 
 	// The username of the user or display name of the group.
 	//  When assigning a group, the email is expected to have the format displayName@domain.
@@ -31,23 +36,136 @@ type PrincipalRole struct {
 	// to ensure proper functioning.
 	// Example: administrator@vmware.com
 	// Required: true
-	Email *string `json:"email"`
+	Email() *string
+	SetEmail(*string)
 
 	// ID of the user or id of the group in CSP
 	// Example: c493a95e-c4d1-4496-8595-e73902701c95:fe69d7ca-40a6-4de5-8f33-d462f4656938
-	ID string `json:"id,omitempty"`
+	ID() string
+	SetID(string)
 
 	// Role of this member. Currently supported 'member', 'viewer', 'administrator', 'supervisor'.
 	// Example: member
-	Role string `json:"role,omitempty"`
+	Role() string
+	SetRole(string)
 
 	// Type of the principal. Currently supported 'user' (default) and 'group'.
 	// Example: user
-	Type string `json:"type,omitempty"`
+	Type() string
+	SetType(string)
+
+	// AdditionalProperties in base type shoud be handled just like regular properties
+	// At this moment, the base type property is pushed down to the subtype
+}
+
+type principalRole struct {
+	emailField *string
+
+	idField string
+
+	roleField string
+
+	typeField string
+}
+
+// Email gets the email of this polymorphic type
+func (m *principalRole) Email() *string {
+	return m.emailField
+}
+
+// SetEmail sets the email of this polymorphic type
+func (m *principalRole) SetEmail(val *string) {
+	m.emailField = val
+}
+
+// ID gets the id of this polymorphic type
+func (m *principalRole) ID() string {
+	return m.idField
+}
+
+// SetID sets the id of this polymorphic type
+func (m *principalRole) SetID(val string) {
+	m.idField = val
+}
+
+// Role gets the role of this polymorphic type
+func (m *principalRole) Role() string {
+	return m.roleField
+}
+
+// SetRole sets the role of this polymorphic type
+func (m *principalRole) SetRole(val string) {
+	m.roleField = val
+}
+
+// Type gets the type of this polymorphic type
+func (m *principalRole) Type() string {
+	return m.typeField
+}
+
+// SetType sets the type of this polymorphic type
+func (m *principalRole) SetType(val string) {
+	m.typeField = val
+}
+
+// UnmarshalPrincipalRoleSlice unmarshals polymorphic slices of PrincipalRole
+func UnmarshalPrincipalRoleSlice(reader io.Reader, consumer runtime.Consumer) ([]PrincipalRole, error) {
+	var elements []json.RawMessage
+	if err := consumer.Consume(reader, &elements); err != nil {
+		return nil, err
+	}
+
+	var result []PrincipalRole
+	for _, element := range elements {
+		obj, err := unmarshalPrincipalRole(element, consumer)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, obj)
+	}
+	return result, nil
+}
+
+// UnmarshalPrincipalRole unmarshals polymorphic PrincipalRole
+func UnmarshalPrincipalRole(reader io.Reader, consumer runtime.Consumer) (PrincipalRole, error) {
+	// we need to read this twice, so first into a buffer
+	data, err := io.ReadAll(reader)
+	if err != nil {
+		return nil, err
+	}
+	return unmarshalPrincipalRole(data, consumer)
+}
+
+func unmarshalPrincipalRole(data []byte, consumer runtime.Consumer) (PrincipalRole, error) {
+	buf := bytes.NewBuffer(data)
+	buf2 := bytes.NewBuffer(data)
+
+	// the first time this is read is to fetch the value of the A representation of a user or group. property.
+	var getType struct {
+		ARepresentationOfaUserOrGroup string `json:"A representation of a user or group."`
+	}
+	if err := consumer.Consume(buf, &getType); err != nil {
+		return nil, err
+	}
+
+	if err := validate.RequiredString("A representation of a user or group.", "body", getType.ARepresentationOfaUserOrGroup); err != nil {
+		return nil, err
+	}
+
+	// The value of A representation of a user or group. is used to determine which type to create and unmarshal the data into
+	switch getType.ARepresentationOfaUserOrGroup {
+	case "PrincipalRole":
+		var result principalRole
+		if err := consumer.Consume(buf2, &result); err != nil {
+			return nil, err
+		}
+		return &result, nil
+	}
+	return nil, errors.New(422, "invalid A representation of a user or group. value: %q", getType.ARepresentationOfaUserOrGroup)
 }
 
 // Validate validates this principal role
-func (m *PrincipalRole) Validate(formats strfmt.Registry) error {
+func (m *principalRole) Validate(formats strfmt.Registry) error {
 	var res []error
 
 	if err := m.validateEmail(formats); err != nil {
@@ -60,9 +178,9 @@ func (m *PrincipalRole) Validate(formats strfmt.Registry) error {
 	return nil
 }
 
-func (m *PrincipalRole) validateEmail(formats strfmt.Registry) error {
+func (m *principalRole) validateEmail(formats strfmt.Registry) error {
 
-	if err := validate.Required("email", "body", m.Email); err != nil {
+	if err := validate.Required("email", "body", m.Email()); err != nil {
 		return err
 	}
 
@@ -70,24 +188,6 @@ func (m *PrincipalRole) validateEmail(formats strfmt.Registry) error {
 }
 
 // ContextValidate validates this principal role based on context it is used
-func (m *PrincipalRole) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
-	return nil
-}
-
-// MarshalBinary interface implementation
-func (m *PrincipalRole) MarshalBinary() ([]byte, error) {
-	if m == nil {
-		return nil, nil
-	}
-	return swag.WriteJSON(m)
-}
-
-// UnmarshalBinary interface implementation
-func (m *PrincipalRole) UnmarshalBinary(b []byte) error {
-	var res PrincipalRole
-	if err := swag.ReadJSON(b, &res); err != nil {
-		return err
-	}
-	*m = res
+func (m *principalRole) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	return nil
 }

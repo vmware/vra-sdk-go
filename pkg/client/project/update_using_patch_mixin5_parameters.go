@@ -79,7 +79,7 @@ type UpdateUsingPATCHMixin5Params struct {
 
 	   request
 	*/
-	Request *models.ProjectResourceMetadata
+	Request models.ProjectResourceMetadata
 
 	timeout    time.Duration
 	Context    context.Context
@@ -157,13 +157,13 @@ func (o *UpdateUsingPATCHMixin5Params) SetID(id string) {
 }
 
 // WithRequest adds the request to the update using p a t c h mixin5 params
-func (o *UpdateUsingPATCHMixin5Params) WithRequest(request *models.ProjectResourceMetadata) *UpdateUsingPATCHMixin5Params {
+func (o *UpdateUsingPATCHMixin5Params) WithRequest(request models.ProjectResourceMetadata) *UpdateUsingPATCHMixin5Params {
 	o.SetRequest(request)
 	return o
 }
 
 // SetRequest adds the request to the update using p a t c h mixin5 params
-func (o *UpdateUsingPATCHMixin5Params) SetRequest(request *models.ProjectResourceMetadata) {
+func (o *UpdateUsingPATCHMixin5Params) SetRequest(request models.ProjectResourceMetadata) {
 	o.Request = request
 }
 
@@ -196,10 +196,8 @@ func (o *UpdateUsingPATCHMixin5Params) WriteToRequest(r runtime.ClientRequest, r
 	if err := r.SetPathParam("id", o.ID); err != nil {
 		return err
 	}
-	if o.Request != nil {
-		if err := r.SetBodyParam(o.Request); err != nil {
-			return err
-		}
+	if err := r.SetBodyParam(o.Request); err != nil {
+		return err
 	}
 
 	if len(res) > 0 {

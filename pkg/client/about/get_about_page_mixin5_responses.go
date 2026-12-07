@@ -7,7 +7,6 @@ package about
 
 import (
 	"fmt"
-	"io"
 
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
@@ -51,7 +50,7 @@ GetAboutPageMixin5OK describes a response with status code 200, with default hea
 OK
 */
 type GetAboutPageMixin5OK struct {
-	Payload *models.ProjectAbout
+	Payload models.ProjectAbout
 }
 
 // IsSuccess returns true when this get about page mixin5 o k response has a 2xx status code
@@ -87,18 +86,18 @@ func (o *GetAboutPageMixin5OK) String() string {
 	return fmt.Sprintf("[GET /project-service/api/about][%d] getAboutPageMixin5OK  %+v", 200, o.Payload)
 }
 
-func (o *GetAboutPageMixin5OK) GetPayload() *models.ProjectAbout {
+func (o *GetAboutPageMixin5OK) GetPayload() models.ProjectAbout {
 	return o.Payload
 }
 
 func (o *GetAboutPageMixin5OK) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
-	o.Payload = new(models.ProjectAbout)
-
-	// response payload
-	if err := consumer.Consume(response.Body(), o.Payload); err != nil && err != io.EOF {
+	// response payload as interface type
+	payload, err := models.UnmarshalProjectAbout(response.Body(), consumer)
+	if err != nil {
 		return err
 	}
+	o.Payload = payload
 
 	return nil
 }

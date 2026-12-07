@@ -6,9 +6,13 @@ package models
 // Editing this file might prove futile when you re-run the swagger generate command
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"io"
 
 	"github.com/go-openapi/errors"
+	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
 )
@@ -17,18 +21,158 @@ import (
 //
 // swagger:model ProjectRoles
 type ProjectRoles struct {
+	administratorsField PrincipalRoleAssignment
 
-	// Administrators to add/or or remove
-	Administrators *PrincipalRoleAssignment `json:"administrators,omitempty"`
+	membersField PrincipalRoleAssignment
 
-	// Members to add and/or remove
-	Members *PrincipalRoleAssignment `json:"members,omitempty"`
+	supervisorsField PrincipalRoleAssignment
 
-	// Supervisors to add and/or remove
-	Supervisors *PrincipalRoleAssignment `json:"supervisors,omitempty"`
+	viewersField PrincipalRoleAssignment
+}
+
+// Administrators gets the administrators of this base type
+func (m *ProjectRoles) Administrators() PrincipalRoleAssignment {
+	return m.administratorsField
+}
+
+// SetAdministrators sets the administrators of this base type
+func (m *ProjectRoles) SetAdministrators(val PrincipalRoleAssignment) {
+	m.administratorsField = val
+}
+
+// Members gets the members of this base type
+func (m *ProjectRoles) Members() PrincipalRoleAssignment {
+	return m.membersField
+}
+
+// SetMembers sets the members of this base type
+func (m *ProjectRoles) SetMembers(val PrincipalRoleAssignment) {
+	m.membersField = val
+}
+
+// Supervisors gets the supervisors of this base type
+func (m *ProjectRoles) Supervisors() PrincipalRoleAssignment {
+	return m.supervisorsField
+}
+
+// SetSupervisors sets the supervisors of this base type
+func (m *ProjectRoles) SetSupervisors(val PrincipalRoleAssignment) {
+	m.supervisorsField = val
+}
+
+// Viewers gets the viewers of this base type
+func (m *ProjectRoles) Viewers() PrincipalRoleAssignment {
+	return m.viewersField
+}
+
+// SetViewers sets the viewers of this base type
+func (m *ProjectRoles) SetViewers(val PrincipalRoleAssignment) {
+	m.viewersField = val
+}
+
+// UnmarshalJSON unmarshals this object with a polymorphic type from a JSON structure
+func (m *ProjectRoles) UnmarshalJSON(raw []byte) error {
+	var data struct {
+		Administrators json.RawMessage `json:"administrators,omitempty"`
+
+		Members json.RawMessage `json:"members,omitempty"`
+
+		Supervisors json.RawMessage `json:"supervisors,omitempty"`
+
+		Viewers json.RawMessage `json:"viewers,omitempty"`
+	}
+	buf := bytes.NewBuffer(raw)
+	dec := json.NewDecoder(buf)
+	dec.UseNumber()
+
+	if err := dec.Decode(&data); err != nil {
+		return err
+	}
+
+	var propAdministrators PrincipalRoleAssignment
+	if string(data.Administrators) != "null" {
+		administrators, err := UnmarshalPrincipalRoleAssignment(bytes.NewBuffer(data.Administrators), runtime.JSONConsumer())
+		if err != nil && err != io.EOF {
+			return err
+		}
+		propAdministrators = administrators
+	}
+	var propMembers PrincipalRoleAssignment
+	if string(data.Members) != "null" {
+		members, err := UnmarshalPrincipalRoleAssignment(bytes.NewBuffer(data.Members), runtime.JSONConsumer())
+		if err != nil && err != io.EOF {
+			return err
+		}
+		propMembers = members
+	}
+	var propSupervisors PrincipalRoleAssignment
+	if string(data.Supervisors) != "null" {
+		supervisors, err := UnmarshalPrincipalRoleAssignment(bytes.NewBuffer(data.Supervisors), runtime.JSONConsumer())
+		if err != nil && err != io.EOF {
+			return err
+		}
+		propSupervisors = supervisors
+	}
+	var propViewers PrincipalRoleAssignment
+	if string(data.Viewers) != "null" {
+		viewers, err := UnmarshalPrincipalRoleAssignment(bytes.NewBuffer(data.Viewers), runtime.JSONConsumer())
+		if err != nil && err != io.EOF {
+			return err
+		}
+		propViewers = viewers
+	}
+
+	var result ProjectRoles
+
+	// administrators
+	result.administratorsField = propAdministrators
+
+	// members
+	result.membersField = propMembers
+
+	// supervisors
+	result.supervisorsField = propSupervisors
 
 	// viewers
-	Viewers *PrincipalRoleAssignment `json:"viewers,omitempty"`
+	result.viewersField = propViewers
+
+	*m = result
+
+	return nil
+}
+
+// MarshalJSON marshals this object with a polymorphic type to a JSON structure
+func (m ProjectRoles) MarshalJSON() ([]byte, error) {
+	var b1, b2, b3 []byte
+	var err error
+	b1, err = json.Marshal(struct {
+	}{})
+	if err != nil {
+		return nil, err
+	}
+	b2, err = json.Marshal(struct {
+		Administrators PrincipalRoleAssignment `json:"administrators,omitempty"`
+
+		Members PrincipalRoleAssignment `json:"members,omitempty"`
+
+		Supervisors PrincipalRoleAssignment `json:"supervisors,omitempty"`
+
+		Viewers PrincipalRoleAssignment `json:"viewers,omitempty"`
+	}{
+
+		Administrators: m.administratorsField,
+
+		Members: m.membersField,
+
+		Supervisors: m.supervisorsField,
+
+		Viewers: m.viewersField,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return swag.ConcatJSON(b1, b2, b3), nil
 }
 
 // Validate validates this project roles
@@ -58,76 +202,68 @@ func (m *ProjectRoles) Validate(formats strfmt.Registry) error {
 }
 
 func (m *ProjectRoles) validateAdministrators(formats strfmt.Registry) error {
-	if swag.IsZero(m.Administrators) { // not required
+	if swag.IsZero(m.Administrators()) { // not required
 		return nil
 	}
 
-	if m.Administrators != nil {
-		if err := m.Administrators.Validate(formats); err != nil {
-			if ve, ok := err.(*errors.Validation); ok {
-				return ve.ValidateName("administrators")
-			} else if ce, ok := err.(*errors.CompositeError); ok {
-				return ce.ValidateName("administrators")
-			}
-			return err
+	if err := m.Administrators().Validate(formats); err != nil {
+		if ve, ok := err.(*errors.Validation); ok {
+			return ve.ValidateName("administrators")
+		} else if ce, ok := err.(*errors.CompositeError); ok {
+			return ce.ValidateName("administrators")
 		}
+		return err
 	}
 
 	return nil
 }
 
 func (m *ProjectRoles) validateMembers(formats strfmt.Registry) error {
-	if swag.IsZero(m.Members) { // not required
+	if swag.IsZero(m.Members()) { // not required
 		return nil
 	}
 
-	if m.Members != nil {
-		if err := m.Members.Validate(formats); err != nil {
-			if ve, ok := err.(*errors.Validation); ok {
-				return ve.ValidateName("members")
-			} else if ce, ok := err.(*errors.CompositeError); ok {
-				return ce.ValidateName("members")
-			}
-			return err
+	if err := m.Members().Validate(formats); err != nil {
+		if ve, ok := err.(*errors.Validation); ok {
+			return ve.ValidateName("members")
+		} else if ce, ok := err.(*errors.CompositeError); ok {
+			return ce.ValidateName("members")
 		}
+		return err
 	}
 
 	return nil
 }
 
 func (m *ProjectRoles) validateSupervisors(formats strfmt.Registry) error {
-	if swag.IsZero(m.Supervisors) { // not required
+	if swag.IsZero(m.Supervisors()) { // not required
 		return nil
 	}
 
-	if m.Supervisors != nil {
-		if err := m.Supervisors.Validate(formats); err != nil {
-			if ve, ok := err.(*errors.Validation); ok {
-				return ve.ValidateName("supervisors")
-			} else if ce, ok := err.(*errors.CompositeError); ok {
-				return ce.ValidateName("supervisors")
-			}
-			return err
+	if err := m.Supervisors().Validate(formats); err != nil {
+		if ve, ok := err.(*errors.Validation); ok {
+			return ve.ValidateName("supervisors")
+		} else if ce, ok := err.(*errors.CompositeError); ok {
+			return ce.ValidateName("supervisors")
 		}
+		return err
 	}
 
 	return nil
 }
 
 func (m *ProjectRoles) validateViewers(formats strfmt.Registry) error {
-	if swag.IsZero(m.Viewers) { // not required
+	if swag.IsZero(m.Viewers()) { // not required
 		return nil
 	}
 
-	if m.Viewers != nil {
-		if err := m.Viewers.Validate(formats); err != nil {
-			if ve, ok := err.(*errors.Validation); ok {
-				return ve.ValidateName("viewers")
-			} else if ce, ok := err.(*errors.CompositeError); ok {
-				return ce.ValidateName("viewers")
-			}
-			return err
+	if err := m.Viewers().Validate(formats); err != nil {
+		if ve, ok := err.(*errors.Validation); ok {
+			return ve.ValidateName("viewers")
+		} else if ce, ok := err.(*errors.CompositeError); ok {
+			return ce.ValidateName("viewers")
 		}
+		return err
 	}
 
 	return nil
@@ -161,15 +297,13 @@ func (m *ProjectRoles) ContextValidate(ctx context.Context, formats strfmt.Regis
 
 func (m *ProjectRoles) contextValidateAdministrators(ctx context.Context, formats strfmt.Registry) error {
 
-	if m.Administrators != nil {
-		if err := m.Administrators.ContextValidate(ctx, formats); err != nil {
-			if ve, ok := err.(*errors.Validation); ok {
-				return ve.ValidateName("administrators")
-			} else if ce, ok := err.(*errors.CompositeError); ok {
-				return ce.ValidateName("administrators")
-			}
-			return err
+	if err := m.Administrators().ContextValidate(ctx, formats); err != nil {
+		if ve, ok := err.(*errors.Validation); ok {
+			return ve.ValidateName("administrators")
+		} else if ce, ok := err.(*errors.CompositeError); ok {
+			return ce.ValidateName("administrators")
 		}
+		return err
 	}
 
 	return nil
@@ -177,15 +311,13 @@ func (m *ProjectRoles) contextValidateAdministrators(ctx context.Context, format
 
 func (m *ProjectRoles) contextValidateMembers(ctx context.Context, formats strfmt.Registry) error {
 
-	if m.Members != nil {
-		if err := m.Members.ContextValidate(ctx, formats); err != nil {
-			if ve, ok := err.(*errors.Validation); ok {
-				return ve.ValidateName("members")
-			} else if ce, ok := err.(*errors.CompositeError); ok {
-				return ce.ValidateName("members")
-			}
-			return err
+	if err := m.Members().ContextValidate(ctx, formats); err != nil {
+		if ve, ok := err.(*errors.Validation); ok {
+			return ve.ValidateName("members")
+		} else if ce, ok := err.(*errors.CompositeError); ok {
+			return ce.ValidateName("members")
 		}
+		return err
 	}
 
 	return nil
@@ -193,15 +325,13 @@ func (m *ProjectRoles) contextValidateMembers(ctx context.Context, formats strfm
 
 func (m *ProjectRoles) contextValidateSupervisors(ctx context.Context, formats strfmt.Registry) error {
 
-	if m.Supervisors != nil {
-		if err := m.Supervisors.ContextValidate(ctx, formats); err != nil {
-			if ve, ok := err.(*errors.Validation); ok {
-				return ve.ValidateName("supervisors")
-			} else if ce, ok := err.(*errors.CompositeError); ok {
-				return ce.ValidateName("supervisors")
-			}
-			return err
+	if err := m.Supervisors().ContextValidate(ctx, formats); err != nil {
+		if ve, ok := err.(*errors.Validation); ok {
+			return ve.ValidateName("supervisors")
+		} else if ce, ok := err.(*errors.CompositeError); ok {
+			return ce.ValidateName("supervisors")
 		}
+		return err
 	}
 
 	return nil
@@ -209,15 +339,13 @@ func (m *ProjectRoles) contextValidateSupervisors(ctx context.Context, formats s
 
 func (m *ProjectRoles) contextValidateViewers(ctx context.Context, formats strfmt.Registry) error {
 
-	if m.Viewers != nil {
-		if err := m.Viewers.ContextValidate(ctx, formats); err != nil {
-			if ve, ok := err.(*errors.Validation); ok {
-				return ve.ValidateName("viewers")
-			} else if ce, ok := err.(*errors.CompositeError); ok {
-				return ce.ValidateName("viewers")
-			}
-			return err
+	if err := m.Viewers().ContextValidate(ctx, formats); err != nil {
+		if ve, ok := err.(*errors.Validation); ok {
+			return ve.ValidateName("viewers")
+		} else if ce, ok := err.(*errors.CompositeError); ok {
+			return ce.ValidateName("viewers")
 		}
+		return err
 	}
 
 	return nil

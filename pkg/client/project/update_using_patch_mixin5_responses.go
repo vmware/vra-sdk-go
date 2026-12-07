@@ -57,7 +57,7 @@ UpdateUsingPATCHMixin5OK describes a response with status code 200, with default
 'OK' with the newly updated project resource metadata
 */
 type UpdateUsingPATCHMixin5OK struct {
-	Payload *models.ProjectResourceMetadata
+	Payload models.ProjectResourceMetadata
 }
 
 // IsSuccess returns true when this update using p a t c h mixin5 o k response has a 2xx status code
@@ -93,18 +93,18 @@ func (o *UpdateUsingPATCHMixin5OK) String() string {
 	return fmt.Sprintf("[PATCH /project-service/api/projects/{id}/resource-metadata][%d] updateUsingPATCHMixin5OK  %+v", 200, o.Payload)
 }
 
-func (o *UpdateUsingPATCHMixin5OK) GetPayload() *models.ProjectResourceMetadata {
+func (o *UpdateUsingPATCHMixin5OK) GetPayload() models.ProjectResourceMetadata {
 	return o.Payload
 }
 
 func (o *UpdateUsingPATCHMixin5OK) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
-	o.Payload = new(models.ProjectResourceMetadata)
-
-	// response payload
-	if err := consumer.Consume(response.Body(), o.Payload); err != nil && err != io.EOF {
+	// response payload as interface type
+	payload, err := models.UnmarshalProjectResourceMetadata(response.Body(), consumer)
+	if err != nil {
 		return err
 	}
+	o.Payload = payload
 
 	return nil
 }
