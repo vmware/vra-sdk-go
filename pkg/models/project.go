@@ -6,14 +6,10 @@ package models
 // Editing this file might prove futile when you re-run the swagger generate command
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
-	"io"
 	"strconv"
 
 	"github.com/go-openapi/errors"
-	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
 	"github.com/go-openapi/validate"
@@ -34,7 +30,9 @@ type Project struct {
 	// Example: {"network":{"conditions":[{"enforcement":"HARD","expression":{"key":"key","value":"value"},"occurrence":"MUST_OCCUR","type":"TAG"}]}}
 	Constraints map[string]ProjectConstraint `json:"constraints,omitempty"`
 
-	costField ProjectCost
+	// Cost of the project.
+	// Example: {"cost":"1000"}
+	Cost *ProjectCost `json:"cost,omitempty"`
 
 	// A human-friendly description.
 	// Example: my-description
@@ -77,178 +75,6 @@ type Project struct {
 	// List of viewer users associated with the project.
 	// Example: [{"email":"viewer@vmware.com","type":"user"}]
 	Viewers []*Principal `json:"viewers"`
-}
-
-// Cost gets the cost of this base type
-func (m *Project) Cost() ProjectCost {
-	return m.costField
-}
-
-// SetCost sets the cost of this base type
-func (m *Project) SetCost(val ProjectCost) {
-	m.costField = val
-}
-
-// UnmarshalJSON unmarshals this object with a polymorphic type from a JSON structure
-func (m *Project) UnmarshalJSON(raw []byte) error {
-	var data struct {
-		Administrators []*Principal `json:"administrators"`
-
-		Constraints map[string]ProjectConstraint `json:"constraints,omitempty"`
-
-		Cost json.RawMessage `json:"cost,omitempty"`
-
-		Description string `json:"description,omitempty"`
-
-		ID string `json:"id,omitempty"`
-
-		Members []*Principal `json:"members"`
-
-		Name string `json:"name,omitempty"`
-
-		OperationTimeout int64 `json:"operationTimeout,omitempty"`
-
-		OrgID string `json:"orgId,omitempty"`
-
-		Properties map[string]string `json:"properties,omitempty"`
-
-		SharedResources bool `json:"sharedResources,omitempty"`
-
-		Supervisors []*Principal `json:"supervisors"`
-
-		Viewers []*Principal `json:"viewers"`
-	}
-	buf := bytes.NewBuffer(raw)
-	dec := json.NewDecoder(buf)
-	dec.UseNumber()
-
-	if err := dec.Decode(&data); err != nil {
-		return err
-	}
-
-	var propCost ProjectCost
-	if string(data.Cost) != "null" {
-		cost, err := UnmarshalProjectCost(bytes.NewBuffer(data.Cost), runtime.JSONConsumer())
-		if err != nil && err != io.EOF {
-			return err
-		}
-		propCost = cost
-	}
-
-	var result Project
-
-	// administrators
-	result.Administrators = data.Administrators
-
-	// constraints
-	result.Constraints = data.Constraints
-
-	// cost
-	result.costField = propCost
-
-	// description
-	result.Description = data.Description
-
-	// id
-	result.ID = data.ID
-
-	// members
-	result.Members = data.Members
-
-	// name
-	result.Name = data.Name
-
-	// operationTimeout
-	result.OperationTimeout = data.OperationTimeout
-
-	// orgId
-	result.OrgID = data.OrgID
-
-	// properties
-	result.Properties = data.Properties
-
-	// sharedResources
-	result.SharedResources = data.SharedResources
-
-	// supervisors
-	result.Supervisors = data.Supervisors
-
-	// viewers
-	result.Viewers = data.Viewers
-
-	*m = result
-
-	return nil
-}
-
-// MarshalJSON marshals this object with a polymorphic type to a JSON structure
-func (m Project) MarshalJSON() ([]byte, error) {
-	var b1, b2, b3 []byte
-	var err error
-	b1, err = json.Marshal(struct {
-		Administrators []*Principal `json:"administrators"`
-
-		Constraints map[string]ProjectConstraint `json:"constraints,omitempty"`
-
-		Description string `json:"description,omitempty"`
-
-		ID string `json:"id,omitempty"`
-
-		Members []*Principal `json:"members"`
-
-		Name string `json:"name,omitempty"`
-
-		OperationTimeout int64 `json:"operationTimeout,omitempty"`
-
-		OrgID string `json:"orgId,omitempty"`
-
-		Properties map[string]string `json:"properties,omitempty"`
-
-		SharedResources bool `json:"sharedResources,omitempty"`
-
-		Supervisors []*Principal `json:"supervisors"`
-
-		Viewers []*Principal `json:"viewers"`
-	}{
-
-		Administrators: m.Administrators,
-
-		Constraints: m.Constraints,
-
-		Description: m.Description,
-
-		ID: m.ID,
-
-		Members: m.Members,
-
-		Name: m.Name,
-
-		OperationTimeout: m.OperationTimeout,
-
-		OrgID: m.OrgID,
-
-		Properties: m.Properties,
-
-		SharedResources: m.SharedResources,
-
-		Supervisors: m.Supervisors,
-
-		Viewers: m.Viewers,
-	})
-	if err != nil {
-		return nil, err
-	}
-	b2, err = json.Marshal(struct {
-		Cost ProjectCost `json:"cost,omitempty"`
-	}{
-
-		Cost: m.costField,
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	return swag.ConcatJSON(b1, b2, b3), nil
 }
 
 // Validate validates this project
@@ -338,17 +164,19 @@ func (m *Project) validateConstraints(formats strfmt.Registry) error {
 }
 
 func (m *Project) validateCost(formats strfmt.Registry) error {
-	if swag.IsZero(m.Cost()) { // not required
+	if swag.IsZero(m.Cost) { // not required
 		return nil
 	}
 
-	if err := m.Cost().Validate(formats); err != nil {
-		if ve, ok := err.(*errors.Validation); ok {
-			return ve.ValidateName("cost")
-		} else if ce, ok := err.(*errors.CompositeError); ok {
-			return ce.ValidateName("cost")
+	if m.Cost != nil {
+		if err := m.Cost.Validate(formats); err != nil {
+			if ve, ok := err.(*errors.Validation); ok {
+				return ve.ValidateName("cost")
+			} else if ce, ok := err.(*errors.CompositeError); ok {
+				return ce.ValidateName("cost")
+			}
+			return err
 		}
-		return err
 	}
 
 	return nil
@@ -503,13 +331,15 @@ func (m *Project) contextValidateConstraints(ctx context.Context, formats strfmt
 
 func (m *Project) contextValidateCost(ctx context.Context, formats strfmt.Registry) error {
 
-	if err := m.Cost().ContextValidate(ctx, formats); err != nil {
-		if ve, ok := err.(*errors.Validation); ok {
-			return ve.ValidateName("cost")
-		} else if ce, ok := err.(*errors.CompositeError); ok {
-			return ce.ValidateName("cost")
+	if m.Cost != nil {
+		if err := m.Cost.ContextValidate(ctx, formats); err != nil {
+			if ve, ok := err.(*errors.Validation); ok {
+				return ve.ValidateName("cost")
+			} else if ce, ok := err.(*errors.CompositeError); ok {
+				return ce.ValidateName("cost")
+			}
+			return err
 		}
-		return err
 	}
 
 	return nil

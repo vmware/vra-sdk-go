@@ -35,10 +35,11 @@ def rename_project_models(swagger):
 
 
 # The project-service responses do not contain the springfox generated discriminator property, so go-swagger
-# generates polymorphic types that fail to unmarshal real responses ("... in body is required").
-# Drop the discriminator so plain structs are generated.
+# generates polymorphic types that fail to unmarshal real responses ("... in body is required",
+# "cannot unmarshal object into Go struct field .constraints"). Drop the discriminator so plain structs are
+# generated. Other project-service definitions have the same issue; add them here when their APIs are needed.
 def remove_discriminators(swagger):
-    for name in ['Project', 'UpdateProjectSpecification']:
+    for name in ['Project', 'UpdateProjectSpecification', 'ProjectConstraint', 'Condition', 'ProjectCost']:
         swagger['definitions'][name].pop('discriminator', None)
 
 

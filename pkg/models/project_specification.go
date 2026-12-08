@@ -38,8 +38,10 @@ type ProjectSpecification interface {
 	Constraints() map[string]ProjectConstraint
 	SetConstraints(map[string]ProjectConstraint)
 
-	Cost() ProjectCost
-	SetCost(ProjectCost)
+	// Cost of the project.
+	// Example: {"cost":"1000"}
+	Cost() *ProjectCost
+	SetCost(*ProjectCost)
 
 	// A human-friendly description.
 	// Example: my-description
@@ -91,7 +93,7 @@ type projectSpecification struct {
 
 	constraintsField map[string]ProjectConstraint
 
-	costField ProjectCost
+	costField *ProjectCost
 
 	descriptionField string
 
@@ -129,12 +131,12 @@ func (m *projectSpecification) SetConstraints(val map[string]ProjectConstraint) 
 }
 
 // Cost gets the cost of this polymorphic type
-func (m *projectSpecification) Cost() ProjectCost {
+func (m *projectSpecification) Cost() *ProjectCost {
 	return m.costField
 }
 
 // SetCost sets the cost of this polymorphic type
-func (m *projectSpecification) SetCost(val ProjectCost) {
+func (m *projectSpecification) SetCost(val *ProjectCost) {
 	m.costField = val
 }
 
@@ -355,13 +357,15 @@ func (m *projectSpecification) validateCost(formats strfmt.Registry) error {
 		return nil
 	}
 
-	if err := m.Cost().Validate(formats); err != nil {
-		if ve, ok := err.(*errors.Validation); ok {
-			return ve.ValidateName("cost")
-		} else if ce, ok := err.(*errors.CompositeError); ok {
-			return ce.ValidateName("cost")
+	if m.Cost() != nil {
+		if err := m.Cost().Validate(formats); err != nil {
+			if ve, ok := err.(*errors.Validation); ok {
+				return ve.ValidateName("cost")
+			} else if ce, ok := err.(*errors.CompositeError); ok {
+				return ce.ValidateName("cost")
+			}
+			return err
 		}
-		return err
 	}
 
 	return nil
@@ -495,13 +499,15 @@ func (m *projectSpecification) contextValidateConstraints(ctx context.Context, f
 
 func (m *projectSpecification) contextValidateCost(ctx context.Context, formats strfmt.Registry) error {
 
-	if err := m.Cost().ContextValidate(ctx, formats); err != nil {
-		if ve, ok := err.(*errors.Validation); ok {
-			return ve.ValidateName("cost")
-		} else if ce, ok := err.(*errors.CompositeError); ok {
-			return ce.ValidateName("cost")
+	if m.Cost() != nil {
+		if err := m.Cost().ContextValidate(ctx, formats); err != nil {
+			if ve, ok := err.(*errors.Validation); ok {
+				return ve.ValidateName("cost")
+			} else if ce, ok := err.(*errors.CompositeError); ok {
+				return ce.ValidateName("cost")
+			}
+			return err
 		}
-		return err
 	}
 
 	return nil
