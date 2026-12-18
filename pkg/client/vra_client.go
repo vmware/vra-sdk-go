@@ -50,6 +50,7 @@ import (
 	"github.com/vmware/vra-sdk-go/pkg/client/flavor_profile"
 	"github.com/vmware/vra-sdk-go/pkg/client/flavors"
 	"github.com/vmware/vra-sdk-go/pkg/client/folders"
+	"github.com/vmware/vra-sdk-go/pkg/client/form_service"
 	"github.com/vmware/vra-sdk-go/pkg/client/icons"
 	"github.com/vmware/vra-sdk-go/pkg/client/image_profile"
 	"github.com/vmware/vra-sdk-go/pkg/client/images"
@@ -190,6 +191,7 @@ func New(transport runtime.ClientTransport, formats strfmt.Registry) *API {
 	cli.FlavorProfile = flavor_profile.New(transport, formats)
 	cli.Flavors = flavors.New(transport, formats)
 	cli.Folders = folders.New(transport, formats)
+	cli.FormService = form_service.New(transport, formats)
 	cli.Icons = icons.New(transport, formats)
 	cli.ImageProfile = image_profile.New(transport, formats)
 	cli.Images = images.New(transport, formats)
@@ -370,6 +372,8 @@ type API struct {
 
 	Folders folders.ClientService
 
+	FormService form_service.ClientService
+
 	Icons icons.ClientService
 
 	ImageProfile image_profile.ClientService
@@ -528,6 +532,7 @@ func (c *API) SetTransport(transport runtime.ClientTransport) {
 	c.FlavorProfile.SetTransport(transport)
 	c.Flavors.SetTransport(transport)
 	c.Folders.SetTransport(transport)
+	c.FormService.SetTransport(transport)
 	c.Icons.SetTransport(transport)
 	c.ImageProfile.SetTransport(transport)
 	c.Images.SetTransport(transport)
